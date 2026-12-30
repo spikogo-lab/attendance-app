@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; worker-src 'self'; manifest-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'"><title>勤怠管理 オフライン試作</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#173c47">
+<style>
+:root{font-family:system-ui,-apple-system,"Hiragino Sans",Meiryo,sans-serif;color:#1e293b;background:#f3f5f8;line-height:1.55;font-size:15px}*{box-sizing:border-box}body{margin:0}main{max-width:1000px;margin:auto;padding:20px 16px 60px}header{background:#173c47;color:white;padding:22px 16px}header>div{max-width:968px;margin:auto}h1{font-size:25px;margin:0 0 8px}h2{font-size:19px;margin:0 0 12px}h3{font-size:16px;margin:0 0 8px}.tag{border-radius:30px;background:#ffe6a5;color:#633f00;padding:3px 10px;font-size:12px;display:inline-block;font-weight:700}.small{font-size:13px;color:#51606d}header .small{color:#dbedee}.tabs{display:flex;gap:6px;margin:16px 0;flex-wrap:wrap}.tabs button{flex:1;min-width:110px;background:#fff;color:#234b52;border-color:#b9c9cd}.tabs button.active{background:#173c47;color:#fff;border-color:#173c47}.card{background:#fff;border:1px solid #d8e1e5;border-radius:13px;padding:18px;margin:12px 0;box-shadow:0 1px 5px #00000008}.row{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.row>*{min-width:0}.row label{flex:1;min-width:145px}label{display:block;font-size:13px;font-weight:650}input,select,textarea,button{font:inherit}input,select,textarea{width:100%;margin-top:5px;background:#fff;border:1px solid #b8c6cc;border-radius:7px;padding:10px;min-height:44px;color:#122a33}button{border:1px solid #007b79;background:#007b79;color:#fff;padding:10px 14px;border-radius:8px;min-height:44px;font-weight:700;cursor:pointer}button.secondary{background:#fff;color:#174b52;border-color:#9db4b8}button:disabled{opacity:.42;cursor:not-allowed}.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:15px 0}.primary{padding:17px 8px;font-size:18px}.status{padding:12px 14px;background:#edf5f3;border-radius:8px;margin:14px 0;color:#174e48}.warn{background:#fff0e1;color:#763c10;border:1px solid #f3cfab;border-radius:8px;padding:10px;margin:7px 0}.ok{background:#e7f3ec;color:#175637;border-radius:5px;padding:3px 7px;font-size:12px}.bad{background:#ffeadb;color:#892b0d;border-radius:5px;padding:3px 7px;font-size:12px}.muted{color:#677681}.record{border:1px solid #e0e7e9;border-radius:10px;padding:14px;margin:10px 0}.record-head{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}.big{font-size:24px;font-weight:750}.pill{font-size:12px;font-weight:700;padding:4px 7px;border-radius:20px;background:#e6e9ed;color:#334155}.cols{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}.metric{background:#f4f6f8;padding:10px;border-radius:8px;font-size:13px}.metric strong{display:block;font-size:16px;margin-top:2px}.notice{padding:12px;background:#fff7db;border:1px solid #e4c97b;border-radius:8px;margin:12px 0;font-size:13px}details{margin-top:10px}summary{cursor:pointer;font-size:14px;font-weight:650}.list{padding-left:20px}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 8px;text-align:left;border-bottom:1px solid #dae2e5;white-space:nowrap}th{background:#eaf0f1}a{color:#007b79}#toast{position:sticky;top:0;background:#173c47;color:#fff;padding:12px;border-radius:8px;z-index:5;display:none}#toast.show{display:block}@media(max-width:540px){main{padding:12px 10px 50px}.card{padding:14px}h1{font-size:22px}.cols{grid-template-columns:1fr 1fr}.big{font-size:21px}.tabs button{min-width:90px;padding:10px 4px}.row label{min-width:125px}}
+:root{font-family:system-ui,-apple-system,"Hiragino Sans",Meiryo,sans-serif;background:#f4f6f7;color:#172d34;font-size:15px;line-height:1.55}body{margin:0}header{background:#fff;color:#163738;padding:15px 18px;border-bottom:1px solid #e0e6e8}header>div{display:flex;align-items:center;justify-content:space-between;max-width:880px;gap:10px}h1{font-size:21px;margin:0;letter-spacing:.02em}header .tag{background:#eef0f2;color:#475762;white-space:nowrap;font-size:11px}main{max-width:900px;padding:12px 16px 44px}.tabs{margin:2px auto 20px;max-width:520px;background:#e6ebed;padding:4px;border-radius:10px;flex-wrap:nowrap;gap:4px}.tabs button{background:transparent;border:0;color:#4f6067;min-width:0;flex:1;font-size:14px;font-weight:650;min-height:40px;padding:8px 3px}.tabs button.active{background:#fff;color:#075c58;border:0;box-shadow:0 1px 3px #18323716}.worker-layout{max-width:450px;margin:auto}.wide-layout{max-width:760px;margin:auto}.clock-card,.panel{background:white;border:1px solid #dbe3e5;border-radius:14px;padding:22px;margin-bottom:14px}.clock-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.name{font-size:15px;font-weight:700}.state-chip{white-space:nowrap;background:#eef1f2;color:#536269;font-size:12px;font-weight:650;border-radius:20px;padding:5px 10px;display:inline-flex;align-items:center;gap:5px}.state-chip i{width:7px;height:7px;border-radius:50%;background:#809096}.state-chip.on{background:#e0f3e9;color:#226644}.state-chip.on i{background:#329260}.clock-date{text-align:center;font-size:16px;font-weight:550;color:#52616b;margin-top:28px}.clock-time{text-align:center;font-size:64px;line-height:1.15;font-weight:720;font-variant-numeric:tabular-nums;letter-spacing:-.04em;color:#132f36}.clock-hint{text-align:center;font-size:13px;color:#758089;margin:9px 0 24px}.hero-button{width:100%;min-height:68px;border-radius:11px;font-size:21px;letter-spacing:.03em;background:#006b63;border-color:#006b63;box-shadow:0 2px 5px #004b3f18}.break-button{width:100%;margin-top:10px;font-size:16px;min-height:48px}.finished{text-align:center;background:#e9f4ed;color:#195d39;border-radius:10px;padding:17px;font-weight:650}.test-settings,.demo-footer{font-size:13px;color:#52636b;margin:8px 0 18px;padding:10px 12px;border:1px solid #d9e1e4;border-radius:8px;background:#f9fafb}.test-settings summary,.demo-footer summary,.done-list>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;list-style:none}.test-settings summary::after,.demo-footer summary::after,.done-list>summary::after{content:'+';font-size:18px}.test-settings[open] summary::after,.demo-footer[open] summary::after,.done-list[open]>summary::after{content:'−'}.test-settings summary span{font-size:11px;color:#75828a;margin-left:auto;font-weight:400}.test-settings .row{margin-top:12px}.history-section{margin-top:24px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.section-head h2{margin:0;font-size:18px}.month-label{font-size:11px;color:#6b7b83;min-width:116px;max-width:145px}.month-label input{min-height:36px;margin-top:2px;padding:5px 6px;font-size:13px}.period{margin:7px 0 10px;color:#6b7b83}.entry{background:#fff;border:1px solid #dce4e6;border-radius:9px;margin:8px 0;overflow:hidden}.entry>summary{margin:0;list-style:none;display:grid;grid-template-columns:minmax(75px,1fr) minmax(95px,1.3fr) minmax(70px,auto);align-items:center;gap:8px;padding:11px 12px;cursor:pointer;font-size:14px;font-weight:650}.entry>summary::-webkit-details-marker{display:none}.entry.issue,.entry-issue{border-left:3px solid #dc8d3c}.entry-date{font-variant-numeric:tabular-nums}.entry-name,.entry-sub,.entry-state small{display:block;font-size:11px;font-weight:450;color:#65757d;margin-top:3px}.entry-time{font-variant-numeric:tabular-nums;white-space:nowrap}.entry-state{text-align:right;white-space:nowrap}.entry-state .bad,.entry-state .ok,.entry-state .pill{font-size:11px}.entry-body{border-top:1px solid #e7edef;background:#f8fafb;padding:8px}.entry-body .record{border:0;margin:0;padding:9px;background:transparent}.entry-body .record-head,.entry-body .big{display:none}.entry-body .metric{background:#fff;border:1px solid #e1e8ea}.entry-body .warn{font-size:13px}.empty{font-size:14px;color:#697b83;text-align:center;padding:20px}.summary-bar{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px;margin:18px 0;background:#f1f5f6;border-radius:10px;padding:13px 11px}.summary-bar>div{min-width:0}.summary-bar>div+div{border-left:1px solid #d8e2e5;padding-left:12px}.summary-bar span{font-size:11px;color:#637681;display:block}.summary-bar strong{font-size:28px;color:#164f51;font-variant-numeric:tabular-nums}.summary-bar strong small{font-size:12px}.summary-bar .orange{color:#a65728}.panel h2{font-size:18px}.panel .small{margin:7px 0}.period-box{background:#f1f6f6;border-radius:9px;padding:14px;margin:18px 0}.period-box span,.period-box strong{display:block}.period-box span{font-size:12px;color:#637882}.period-box strong{font-size:17px;margin-top:4px}.export-state{margin:10px 0 15px;padding:14px;background:#ecf6ef;border-radius:8px;color:#225d3b}.export-state.pending{background:#fff1e4;color:#8a4b1e}.export-state strong,.export-state span{display:block}.export-state span{font-size:13px}.wide-action{width:100%;margin-bottom:10px}.tablewrap{margin-top:20px}table{font-size:13px}th{background:#f3f6f7;color:#476168}.done-list summary{font-weight:750}.done-list[open]>summary{margin-bottom:10px}.done-list summary span{margin-left:auto;color:#73818a;font-size:12px}.demo-footer{margin-top:26px}.demo-footer p{font-size:12px}.notice{font-size:13px}@media(max-width:440px){main{padding:10px 12px 40px}.clock-card,.panel{padding:17px}.clock-time{font-size:60px}.entry>summary{padding:10px 9px;grid-template-columns:minmax(63px,1fr) minmax(91px,1.3fr) auto;gap:5px;font-size:13px}.entry-state .bad,.entry-state .ok,.entry-state .pill{font-size:10px;padding:3px 5px}.summary-bar{padding:10px 7px;gap:5px}.summary-bar>div+div{padding-left:7px}.summary-bar span{font-size:10px}.period-box strong{font-size:15px}}
+[hidden]{display:none!important}.manager-entry[open]{border-color:#b9d0ce}.manager-entry[open]>summary{background:#f0f6f5}.manager-entry .entry-body{padding:10px}.manager-entry .manager-action{display:block;width:100%;min-height:52px;font-size:17px;margin-top:13px}.manager-entry label{font-size:15px;margin-top:12px}.manager-entry select,.manager-entry input{font-size:16px;min-height:48px}.manager-entry .resolution-form{padding:12px;border:1px solid #cddad8;background:#fff;border-radius:10px}.manager-entry .resolution-form summary{font-size:15px;color:#234e4c}.manager-entry .entry-state small{color:#47686a}.manager-entry[open] .entry-state small{font-weight:650}.exception-approval{border:2px solid #cc792b;background:#fff3e4;border-radius:12px;padding:14px;margin-top:12px}.exception-title{font-size:21px;font-weight:800;color:#8c430c;line-height:1.4}.exception-approval label{font-size:17px!important;margin-top:14px!important;color:#522b13}.exception-approval select,.exception-approval input{background:#fff;border:1px solid #bc7d42}.manager-entry .exception-button{background:#b95610;border-color:#b95610;color:#fff}.manager-entry .normal-approval{background:#137c50;border-color:#137c50;color:#fff}.member-badge{display:inline-flex;align-items:center;gap:5px;border-radius:7px;font-weight:750;padding:4px 8px;line-height:1.35;font-size:13px;white-space:nowrap}.member-badge i{width:10px;height:10px;border-radius:50%;background:currentColor;flex:none}.member-blue{background:#dbeaff;color:#17458a}.member-purple{background:#ecdffd;color:#583083}.member-cyan{background:#d9f1f5;color:#126271}.member-pink{background:#fae1ee;color:#8a275c}.member-navy{background:#e0e4ee;color:#253964}.manager-entry .entry-name{margin-top:6px}.manager-entry .entry-name .member-badge{font-size:15px}.manager-entry.member-card-blue>summary{background:#f0f6ff}.manager-entry.member-card-purple>summary{background:#f5f0fd}.manager-entry.member-card-cyan>summary{background:#ecf8fa}.manager-entry.member-card-pink>summary{background:#fff0f7}.manager-entry.member-card-navy>summary{background:#eef0f7}.manager-entry .entry-date{align-self:start}.manager-metrics{display:grid;grid-template-columns:1fr .72fr 1.35fr;align-items:center;gap:7px;margin:0 0 8px;padding:8px 0;text-align:center;background:transparent;border:0}.manager-metrics>div{min-width:0;padding:0 4px}.manager-metrics>div+div{border-left:1px solid #d5dfe2}.manager-metrics span{font-size:12px;color:#53676e;display:block;line-height:1.3}.manager-metrics strong{font-weight:750;font-size:17px;color:#172d34;display:block;line-height:1.35;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.manager-metrics strong small{font-size:10px;display:inline;margin-left:4px;white-space:nowrap}@media(max-width:440px){.manager-metrics{grid-template-columns:1fr .67fr 1.25fr;gap:3px;padding:5px 0}.manager-metrics>div{padding:0 2px}.manager-metrics span{font-size:11px}.manager-metrics strong{font-size:13px}.manager-metrics strong small{display:block;margin:0;font-size:9px}}.role-list{display:grid;gap:12px;max-width:480px;margin:22px auto}.role-list button{width:100%;min-height:76px;font-size:19px;text-align:left;display:flex;justify-content:space-between;align-items:center;padding:18px;color:#173c47;border:1px solid #b9c9cd}.role-list button span{font-size:13px}.role-list .member-blue{background:#eaf3ff}.role-list .member-purple{background:#f1e9fc}.role-list .member-cyan{background:#e5f7fa}.role-list .manager-role{background:#e4f0e7;margin-top:16px}.role-back{margin:4px 0 14px}.pilot-status{font-size:12px;text-align:center;color:#51606d}.error-box{padding:16px;background:#fff0ef;color:#a32928;border:2px solid #a32928;border-radius:10px}.role-back[hidden]{display:none}</style></head><body><header><div><h1>勤怠管理</h1><span class="tag">暗号化試作・架空データのみ</span></div></header><main>
+<div id="toast" role="status" aria-live="polite"></div><button id="back" class="secondary role-back" onclick="setView('choose')" hidden>‹ 選択画面に戻る</button><p class="pilot-status">実際の勤務・従業員情報は入力しないでください。</p><p id="pwa-status" class="pilot-status" role="status">準備中</p><section id="content"></section>
+</main><script>
+'use strict';
+'use strict';
+// Trial only: public-key recipient encryption, not sender authentication.
+// All identifying record data remains within the ciphertext.
+const trialCrypto=(()=>{
+ const format='attendance-encrypted-trial-v1', alg='RSA-OAEP-3072-SHA256+A256GCM', limit=2*1024*1024;
+ const enc=new TextEncoder(), dec=new TextDecoder('utf-8',{fatal:true});
+ function b64(a){const v=new Uint8Array(a);let s='';for(let i=0;i<v.length;i+=8192)s+=String.fromCharCode(...v.subarray(i,i+8192));return btoa(s);}
+ function bytes(s,max){if(typeof s!=='string'||s.length>Math.ceil(max/3)*4||! /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(s))throw Error('不正なファイル形式');const v=Uint8Array.from(atob(s),c=>c.charCodeAt(0));if(v.length>max||b64(v)!==s)throw Error('不正なファイル形式');return v;}
+ const fields=['format','alg','kid','iv','wrapped','ciphertext'];
+ const aad=kid=>enc.encode(JSON.stringify([format,alg,kid]));
+ async function fingerprint(spki){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',spki)),x=>x.toString(16).padStart(2,'0')).join('');}
+ async function recipient(spki){const key=await crypto.subtle.importKey('spki',spki,{name:'RSA-OAEP',hash:'SHA-256'},false,['wrapKey']);if(key.algorithm.modulusLength!==3072)throw Error('鍵の形式が異なります');return {key,kid:await fingerprint(spki)};}
+ async function encrypt(payload,r){
+   if(payload.test!==true||payload.schema!==2||!Array.isArray(payload.records))throw Error('架空データの試作専用です');
+   const raw=enc.encode(JSON.stringify(payload));if(raw.length>limit)throw Error('容量が上限を超えています');
+   const aes=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt']);
+   const iv=crypto.getRandomValues(new Uint8Array(12));
+   const wrapped=await crypto.subtle.wrapKey('raw',aes,r.key,{name:'RSA-OAEP'});
+   const ciphertext=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad(r.kid),tagLength:128},aes,raw);
+   return JSON.stringify({format,alg,kid:r.kid,iv:b64(iv),wrapped:b64(wrapped),ciphertext:b64(ciphertext)});
+ }
+ async function decrypt(text,pkcs8){
+   if(typeof text!=='string'||text.length>3*limit)throw Error('ファイル容量が上限を超えています');
+   const o=JSON.parse(text);
+   if(!o||Object.keys(o).length!==fields.length||!fields.every(k=>Object.hasOwn(o,k))||o.format!==format||o.alg!==alg||typeof o.kid!=='string'||! /^[a-f0-9]{64}$/.test(o.kid))throw Error('不正なファイル形式');
+   const iv=bytes(o.iv,12),wrapped=bytes(o.wrapped,384),ct=bytes(o.ciphertext,limit+16);
+   if(iv.length!==12||wrapped.length!==384||ct.length<16)throw Error('不正なファイル形式');
+   const key=await crypto.subtle.importKey('pkcs8',pkcs8,{name:'RSA-OAEP',hash:'SHA-256'},false,['unwrapKey']);
+   if(key.algorithm.modulusLength!==3072)throw Error('鍵の形式が異なります');
+   const aes=await crypto.subtle.unwrapKey('raw',wrapped,key,{name:'RSA-OAEP'},{name:'AES-GCM',length:256},false,['decrypt']);
+   const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:aad(o.kid),tagLength:128},aes,ct);
+   const result=JSON.parse(dec.decode(raw));
+   if(!result||result.test!==true||result.schema!==2||! /^\d{4}-(0[1-9]|1[0-2])$/.test(result.month)||!Array.isArray(result.records)||!result.records.length||result.records.some(r=>!r||r.status!=='承認済'||typeof r.id!=='string'||!r.end)||new Set(result.records.map(r=>r.id)).size!==result.records.length)throw Error('試作勤怠データの形式が異なります');
+   return result;
+ }
+ return {recipient,encrypt,decrypt};
+})();
+
+// Test recipient is loaded explicitly for this isolated demo. No real key is installed.
+let trialRecipient=null, prepared=null, prepGeneration=0;
+function currentSnapshot(){
+ const list=records.filter(r=>within(r,selectedMonth));
+ if(storageFatal||!list.length||list.some(r=>r.status!=='承認済'||!r.end))return null;
+ return JSON.stringify({schema:2,test:true,month:selectedMonth,records:list});
+}
+function renderTransferTrial(){
+ const node=el('content');
+ node.insertAdjacentHTML('beforeend','<section class="panel"><h2>月次データの受け渡し（暗号化試作）</h2><p class="small">架空データ専用。本番では初回設定済みの公開鍵を使用します。</p><label class="small">試作公開鍵<input id="trial-key" type="file" accept=".bin,application/octet-stream" onchange="loadTrialKey(this)"></label><p id="trial-fingerprint" class="small" style="overflow-wrap:anywhere"></p><p id="transfer-status" role="status"></p><button id="transfer" class="wide-action secondary" disabled onclick="shareTrial()">データを渡す</button><button id="save-encrypted" class="wide-action secondary" hidden disabled onclick="saveTrial()">暗号化ファイルを保存する</button></section>');
+ prepared=null;if(trialRecipient)el('trial-fingerprint').textContent='公開鍵の指紋：'+trialRecipient.kid;prepareTrial();
+}
+async function loadTrialKey(input){
+ const gen=++prepGeneration;prepared=null;trialRecipient=null;el('trial-fingerprint').textContent='';transferStatus('公開鍵を確認しています',false);
+ try{const file=input.files[0];if(!file||file.size>2048)throw Error();const r=await trialCrypto.recipient(await file.arrayBuffer());if(gen!==prepGeneration)return;trialRecipient=r;el('trial-fingerprint').textContent='公開鍵の指紋：'+r.kid;prepareTrial();}
+ catch(e){if(gen===prepGeneration)transferStatus('試作公開鍵を読み込めません。',false);}
+}
+function transferStatus(msg,ready){const s=el('transfer-status'),b=el('transfer'),f=el('save-encrypted');if(s)s.textContent=msg;if(b)b.disabled=!ready;if(f){f.disabled=!ready;f.hidden=true;}}
+async function prepareTrial(){
+ const gen=++prepGeneration;prepared=null;
+ if(!el('transfer'))return;
+ const snapshot=currentSnapshot();
+ if(!snapshot){transferStatus('未承認・退勤未記録、または対象データなし。月次データは出力できません。',false);return;}
+ if(!trialRecipient){transferStatus('試作公開鍵を選択してください。',false);return;}
+ transferStatus('暗号化しています…',false);
+ try{
+   const encrypted=await trialCrypto.encrypt(JSON.parse(snapshot),trialRecipient);
+   if(gen!==prepGeneration||view!=='manager'||currentSnapshot()!==snapshot)return;
+   prepared={snapshot,file:new File([encrypted],'勤怠_暗号化試作_'+selectedMonth+'.json',{type:'application/json'})};
+   transferStatus('受け渡しの準備ができました。',true);
+ }catch(e){if(gen===prepGeneration)transferStatus('暗号化できません。平文は出力しません。',false);}
+}
+function checkedFile(){
+ if(!prepared||view!=='manager'||currentSnapshot()!==prepared.snapshot){prepareTrial();return null;}
+ return prepared.file;
+}
+function displayFallback(){const f=el('save-encrypted');if(f){f.hidden=false;f.disabled=false;}el('transfer-status').textContent='共有画面を利用できません。暗号化ファイルを保存して共有してください。';}
+function shareTrial(){
+ const file=checkedFile();if(!file)return;
+ // No await before share: the user gesture must still be active.
+ try{
+   if(typeof navigator.share!=='function'||typeof navigator.canShare!=='function'||!navigator.canShare({files:[file]})){displayFallback();return;}
+   navigator.share({files:[file]}).then(()=>{if(el('transfer-status'))el('transfer-status').textContent='共有画面の操作が完了しました。受領は別途確認してください。';},e=>{if(!el('transfer-status'))return;if(e.name==='AbortError')el('transfer-status').textContent='共有を中止しました。再度操作できます。';else displayFallback();});
+ }catch(e){displayFallback();}
+}
+function saveTrial(){
+ const file=checkedFile();if(!file)return;
+ const u=URL.createObjectURL(file);const a=document.createElement('a');a.href=u;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
+}
+
+const employees=[
+ {id:'A',name:'スタッフA',step:10,color:'blue'},
+ {id:'B',name:'スタッフB',step:10,color:'purple'},
+ {id:'C',name:'スタッフC',step:10,color:'cyan'}
+];
+function memberBadge(e){return '<span class="member-badge member-'+e.color+'"><i></i>'+esc(e.name)+'</span>';}
+const initial=[
+{id:'r1',emp:'A',start:'2026-12-22T17:35',end:'2026-12-22T20:10',breaks:[],breakConfirmed:true,status:'承認済',note:'',issueReason:'',resolution:'',history:[{when:'2026-12-23T12:00',action:'勤怠承認',actor:'確認担当'}]},
+{id:'r2',emp:'A',start:'2026-12-26T16:00',end:'2026-12-26T23:00',breaks:[],breakConfirmed:true,status:'確認待ち',note:'',issueReason:'',resolution:'',history:[]},
+{id:'r3',emp:'B',start:'2026-12-23T17:08',end:'2026-12-23T22:18',breaks:[],breakConfirmed:true,status:'承認済',note:'',issueReason:'',resolution:'',history:[{when:'2026-12-24T12:00',action:'勤怠承認',actor:'確認担当'}]},
+{id:'r4',emp:'B',start:'2026-12-25T15:00',end:'2026-12-25T22:30',breaks:[['2026-12-25T18:30','2026-12-25T19:15']],breakConfirmed:true,status:'確認待ち',note:'',issueReason:'',resolution:'',history:[]},
+{id:'r5',emp:'C',start:'2026-12-24T18:00',end:'2026-12-25T00:05',breaks:[],breakConfirmed:true,status:'確認待ち',note:'日付をまたぐ例',issueReason:'',resolution:'',history:[]}
+];
+for(const r of initial){
+ if(r.status==='確認待ち'){
+  r.status='承認済';r.history.push({when:'2026-12-27T12:00',action:'架空試験用承認',actor:'試作'});
+  if(r.id==='r2'||r.id==='r5'){r.issueReason='架空試験用の休憩不足理由';r.resolution='架空試験用の対応記録';}
+ }
+}
+let records=JSON.parse(JSON.stringify(initial)), view='choose', currentEmp='A', selectedMonth='2027-01', demoNow='2026-12-27T17:35', seq=6;
+const el=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const dateStr=s=>s?s.slice(0,10):'';
+const timeStr=s=>s?s.slice(11,16):'—';
+const fmt=s=>s?dateStr(s)+' '+timeStr(s):'—';
+const min=s=>Math.round(Date.parse(s+'+09:00')/60000);
+const fromMin=n=>new Date((n+540)*60000).toISOString().slice(0,16);
+const localDate=iso=>new Date(iso+'T00:00:00Z');
+const fdate=d=>d.toISOString().slice(0,10);
+function closePeriod(month){const [y,m]=month.split('-').map(Number);return [fdate(new Date(Date.UTC(y,m-2,21))),fdate(new Date(Date.UTC(y,m-1,20)))];}
+function within(r,month){let [a,b]=closePeriod(month);return dateStr(r.start)>=a&&dateStr(r.start)<=b;}
+const overlap=(s,e,a,b)=>Math.max(0,Math.min(e,b)-Math.max(s,a));
+function night(s,e){let total=0;for(let d=Math.floor((s+540)/1440)*1440-540-1440;d<e;d+=1440)total+=overlap(s,e,d+1320,d+1740);return total;}
+function metrics(r){
+ if(!r.start||!r.end)return null;
+ const emp=employees.find(x=>x.id===r.emp);let s=min(r.start),e=min(r.end);if(e<=s)return null;
+ let totalBreak=0,nightBreak=0;
+ for(let [a,b] of r.breaks){if(!b)continue;let x=min(a),y=min(b);totalBreak+=y-x;nightBreak+=night(x,y);}
+ const actual=e-s-totalBreak,req=actual>480?60:actual>360?45:0,missing=Math.max(0,req-totalBreak);
+ const base=Math.floor((s+540)/emp.step)*emp.step-540,last=Math.ceil((e+540)/emp.step)*emp.step-540;
+ let ap=night(s,e)-nightBreak,pn=night(base,last)-nightBreak,pt=last-base-totalBreak;
+ return {actual,required:req,missing,break:totalBreak,actualNight:ap,payStart:fromMin(base),payEnd:fromMin(last),payNormal:pt-pn,payNight:pn,payTotal:pt};
+}
+const hm=n=>Math.floor(n/60)+'時間'+String(n%60).padStart(2,'0')+'分';
+const stepLabel=e=>e.step+'分（出勤は前、退勤は後）';
+function toast(t){if(storageFatal)t=storageFatal;const node=el('toast');if(!node)return;node.textContent=t;node.classList.add('show');setTimeout(()=>node.classList.remove('show'),4500);}
+function setView(v){if(!['choose','worker','manager'].includes(v))return;demoNow=nowJST();view=v;render();}
+function setEmp(v){if(!employees.some(e=>e.id===v))return;demoNow=nowJST();currentEmp=v;view='worker';render();}
+function setMonth(v){if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(v))return toast('締め月を選択してください');selectedMonth=v;render();}
+function audit(r,action,actor,detail=''){r.history.push({when:nowJST(),recordedAt:new Date().toISOString(),action,actor,detail});}
+function activeRecord(){return records.find(r=>r.emp===currentEmp&&!r.end);}
+function clock(action){
+ demoNow=nowJST();const a=activeRecord();const t=demoNow;if(!t||!Number.isFinite(min(t)))return toast('打刻時刻を入力してください');
+ if(action==='in'){
+ if(a)return toast('すでに勤務中です');
+ if(records.some(r=>r.emp===currentEmp&&dateStr(r.start)===dateStr(t)))return toast('この日に記録があります（試作は1日1勤務）');
+ const r={id:'r'+seq++,emp:currentEmp,start:t,end:null,breaks:[],breakConfirmed:false,status:'勤務中',note:'',issueReason:'',resolution:'',history:[]};audit(r,'出勤打刻',currentEmp,t);records.push(r);
+ }else{
+ if(!a)return toast('勤務中の記録がありません');
+ const ongoing=a.breaks.find(b=>!b[1]);const last=a.breaks.at(-1);
+ if(min(t)<=min(a.start)||last&&min(t)<min(last[1]||last[0]))return toast('時刻が前後しています');
+ if(action==='pause'){if(ongoing)return toast('休憩中です');a.breaks.push([t,null]);audit(a,'休憩開始',currentEmp,t);}
+ if(action==='resume'){if(!ongoing)return toast('休憩開始の記録がありません');if(min(t)<=min(ongoing[0]))return toast('休憩終了は開始より後にしてください');ongoing[1]=t;audit(a,'休憩終了',currentEmp,t);}
+ if(action==='out'){if(ongoing)return toast('休憩終了を先に記録してください');const rest=a.breaks.reduce((v,b)=>v+min(b[1])-min(b[0]),0);if(typeof document!=='undefined'&&!confirm('実際の休憩は'+rest+'分です。退勤時刻 '+timeStr(t)+' で記録しますか？（違う場合は後から訂正申請できます）'))return;a.end=t;a.breakConfirmed=true;a.status='確認待ち';audit(a,'退勤打刻・休憩確認',currentEmp,t);}
+ }
+ render();toast('試作データを記録しました');
+}
+function requestCorrection(id){
+ const r=records.find(x=>x.id===id);let st=el('cs-'+id).value,en=el('ce-'+id).value,reason=el('cr-'+id).value.trim(),raw=el('cb-'+id).value.trim();
+ if(!st||!en||min(en)<=min(st)||!reason)return toast('開始・終了・訂正理由を確認してください');
+ if(dateStr(st)!==dateStr(r.start))return toast('この試作では勤務日をまたぐ訂正は扱いません');
+ let breaks=[];
+ if(raw){for(const line of raw.split('\n')){const [x,y]=line.trim().split(/\s*〜\s*/);if(!x||!y||!Number.isFinite(min(x))||!Number.isFinite(min(y)))return toast('休憩は「YYYY-MM-DDTHH:MM〜YYYY-MM-DDTHH:MM」で入力');breaks.push([x,y]);}}
+ breaks.sort((a,b)=>min(a[0])-min(b[0]));
+ if(breaks.some(([x,y],i)=>min(x)<min(st)||min(y)>min(en)||min(x)>=min(y)||i&&min(x)<min(breaks[i-1][1])))return toast('休憩時刻の重複・範囲を確認してください');
+ r.request={start:st,end:en,breaks,reason};r.status='訂正申請';audit(r,'訂正申請',r.emp,reason);render();toast('訂正申請を記録しました');
+}
+function processCorrection(id,accept){const r=records.find(x=>x.id===id);if(!r.request)return;const q=r.request;audit(r,accept?'訂正承認':'訂正却下','確認担当',JSON.stringify({before:{start:r.start,end:r.end,breaks:r.breaks},request:q}));if(accept){r.start=q.start;r.end=q.end;r.breaks=q.breaks;r.issueReason='';r.resolution='';}delete r.request;r.status='確認待ち';render();toast(accept?'訂正を反映しました。勤怠確認も行ってください':'訂正申請を却下しました');}
+const reasonChoices=['繁忙・来客対応','交代要員がいなかった','予定外の勤務延長','その他'];
+function onReasonChange(id){const selected=el('reason-'+id).value==='その他';el('other-wrap-'+id).hidden=!selected;el('other-reason-'+id).required=selected;}
+function reasonSelector(r){
+ return '<label>① 発生理由<select id="reason-'+r.id+'" onchange="onReasonChange(\''+r.id+'\')"><option value="">選択してください</option>'+reasonChoices.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('')+'</select></label><div id="other-wrap-'+r.id+'" hidden><label>その他の理由<input id="other-reason-'+r.id+'" placeholder="実際の事情を入力"></label></div>';
+}
+function invalidChoice(id,message){const n=el(id);if(n&&typeof n.focus==='function')n.focus();toast(message);}
+function approve(id){const r=records.find(x=>x.id===id);if(r.status!=='確認待ち')return;const m=metrics(r);if(!m||!r.breakConfirmed)return toast('実績が未確定です');
+ if(m.missing){
+  const chosen=el('reason-'+id).value;
+  if(!reasonChoices.includes(chosen))return invalidChoice('reason-'+id,'① 発生理由を選択してください');
+  let reason=chosen;
+  if(chosen==='その他'){const other=el('other-reason-'+id).value.trim();if(!other)return invalidChoice('other-reason-'+id,'その他の理由を入力してください');reason='その他：'+other;}
+  const response=el('resolution-'+id).value;
+  if(response!=='未対応'&&!resolutionChoices.includes(response))return invalidChoice('resolution-'+id,'② 対応内容を選択してください');
+  let resolution=response==='未対応'?'':response;
+  if(response==='その他'){const other=el('other-resolution-'+id).value.trim();if(!other)return invalidChoice('other-resolution-'+id,'その他の対応内容を入力してください');resolution='その他：'+other;}
+  r.issueReason=reason;r.resolution=resolution;
+  audit(r,'休憩不足・理由と対応を記録','確認担当','理由：'+reason+'／対応：'+(resolution||'未対応（後日確認）'));
+  if(resolution)audit(r,'改善対応記録','確認担当',resolution);
+ }
+ r.status='承認済';audit(r,'勤怠承認','確認担当',r.issueReason);render();toast('承認しました');
+}
+
+const resolutionChoices=['交代要員の配置を変更した','勤務時間・シフトを調整した','休憩取得の運用を見直し実施した','その他'];
+function onResolutionChange(id){const selected=el('resolution-'+id).value==='その他';el('other-resolution-wrap-'+id).hidden=!selected;el('other-resolution-'+id).required=selected;}
+function resolutionSelector(r,atApproval=false){
+ const saved=r.resolution||'', choice=resolutionChoices.includes(saved)?saved:saved.startsWith('その他：')?'その他':'', other=saved.startsWith('その他：')?saved.slice(4):'';
+ return '<label>'+(atApproval?'② 対応内容':'実施した対応')+'<select id="resolution-'+r.id+'" onchange="onResolutionChange(\''+r.id+'\')"><option value="">選択してください</option>'+resolutionChoices.map(x=>'<option value="'+esc(x)+'" '+(choice===x?'selected':'')+'>'+esc(x)+'</option>').join('')+(atApproval?'<option value="未対応">未対応（後日確認）</option>':'')+'</select></label><div id="other-resolution-wrap-'+r.id+'" '+(choice==='その他'?'':'hidden')+'><label>その他の対応<input id="other-resolution-'+r.id+'" value="'+esc(other)+'" placeholder="実際に行った対応を入力" '+(choice==='その他'?'required':'')+'></label></div>'+(atApproval?'':'<p class="small">対応していない場合は保存せず、未対応のままにしてください。</p>')+'';
+}
+function saveResolution(id){const r=records.find(x=>x.id===id);const choice=el('resolution-'+id).value;if(!resolutionChoices.includes(choice))return toast('実施した対応を選択してください');let v=choice;if(choice==='その他'){const other=el('other-resolution-'+id).value.trim();if(!other)return toast('その他の対応内容を入力してください');v='その他：'+other;}r.resolution=v;audit(r,'改善対応記録','確認担当',v);render();toast('対応記録を保存しました');}
+function card(r,manager=false){let e=employees.find(e=>e.id===r.emp),m=metrics(r),need=m&&m.missing, q=r.request;
+ return '<div class="record"><div class="record-head"><h3>'+esc(dateStr(r.start))+'　'+esc(e.name)+'</h3><span class="'+(r.status==='承認済'?'ok':'pill')+'">'+esc(r.status)+'</span></div><div class="big">'+timeStr(r.start)+' – '+timeStr(r.end)+(r.end&&dateStr(r.end)!==dateStr(r.start)?'（翌日）':'')+'</div>'+
+ (m?(manager?'<div class="manager-metrics"><div><span>実労働</span><strong>'+hm(m.actual)+'</strong></div><div><span>実休憩</span><strong>'+m.break+'分</strong></div><div><span>給与用時刻</span><strong>'+timeStr(m.payStart)+'〜'+timeStr(m.payEnd)+(dateStr(m.payEnd)!==dateStr(m.payStart)?'<small>翌日</small>':'')+'</strong></div></div>':'<div class="cols"><div class="metric">実労働<strong>'+hm(m.actual)+'</strong></div><div class="metric">実休憩<strong>'+m.break+'分</strong></div><div class="metric">給与用時刻<strong>'+timeStr(m.payStart)+' – '+timeStr(m.payEnd)+(dateStr(m.payEnd)!==dateStr(m.payStart)?' 翌日':'')+'</strong></div><div class="metric">給与用 通常 / 深夜<strong>'+hm(m.payNormal)+' / '+hm(m.payNight)+'</strong></div></div>'):'')+
+ (need&&!(manager&&r.status==='確認待ち')?'<div class="warn">法定休憩不足：'+m.missing+'分（必要 '+m.required+'分、実際 '+m.break+'分）'+(r.issueReason?'<br>確認理由：'+esc(r.issueReason):'')+'<br>改善対応：'+(r.resolution?esc(r.resolution):r.status==='承認済'?'未対応':'未確認')+'</div>':'')+
+ (m&&m.actual>480?'<div class="warn">8時間超：時間外割増の要確認</div>':'')+
+ (q?'<div class="notice">訂正申請：'+esc(fmt(q.start))+' 〜 '+esc(fmt(q.end))+'<br>理由：'+esc(q.reason)+(manager?'<div class="row" style="margin-top:8px"><button onclick="processCorrection(\''+r.id+'\',true)">訂正承認</button><button class="secondary" onclick="processCorrection(\''+r.id+'\',false)">却下</button></div>':'')+'</div>':'')+
+ (manager&&r.status==='確認待ち'?(need?'<div class="exception-approval"><div class="exception-title">⚠ 休憩不足 '+m.missing+'分</div>'+reasonSelector(r)+resolutionSelector(r,true)+'<button class="manager-action exception-button" onclick="approve(\''+r.id+'\')">記録して承認する</button></div>':'<button class="manager-action normal-approval" onclick="approve(\''+r.id+'\')">承認する</button>'):'')+
+ (manager&&need&&r.status==='承認済'?'<details open class="resolution-form"><summary>実際の改善対応を記録する</summary>'+resolutionSelector(r)+'<button class="manager-action" onclick="saveResolution(\''+r.id+'\')">対応を保存</button></details>':'')+
+ (!manager&&m&&r.status!=='訂正申請'?'<details><summary>訂正を申請する</summary><div class="row"><label>出勤<input type="datetime-local" id="cs-'+r.id+'" value="'+esc(r.start)+'"></label><label>退勤<input type="datetime-local" id="ce-'+r.id+'" value="'+esc(r.end)+'"></label></div><label>休憩開始〜終了（1行1回、なしは空欄）<textarea id="cb-'+r.id+'" rows="2" placeholder="2026-12-27T18:00〜2026-12-27T18:45">'+esc(r.breaks.map(b=>b.join('〜')).join('\n'))+'</textarea></label><label>理由<input id="cr-'+r.id+'" placeholder="打刻忘れなど"></label><button class="secondary" onclick="requestCorrection(\''+r.id+'\')">訂正申請</button></details>':'')+
+ (r.history.length?'<details><summary>記録履歴（'+r.history.length+'件）</summary><ul class="list small">'+r.history.map(h=>'<li>'+esc(fmt(h.when))+'　'+esc(h.actor)+'　'+esc(h.action)+(h.detail?'：'+esc(h.detail):'')+'</li>').join('')+'</ul></details>':'')+'</div>';
+}
+function shortDate(s){let d=localDate(dateStr(s));return (d.getUTCMonth()+1)+'/'+d.getUTCDate()+' ('+'日月火水木金土'[d.getUTCDay()]+')';}
+function compactRecord(r,manager=false){
+ const e=employees.find(x=>x.id===r.emp),m=metrics(r),issue=m&&m.missing;
+ const label=issue?'休憩不足 '+m.missing+'分':r.status==='訂正申請'?'訂正申請':r.status==='承認済'?'承認済':r.status;
+ const show=manager&&(r.status!=='承認済'||(issue&&!r.resolution));
+ return '<details class="entry '+(issue?'entry-issue':'')+(manager?' manager-entry member-card-'+e.color:'')+'" '+(show?'open':'')+'><summary><span class="entry-date">'+shortDate(r.start)+(manager?'<span class="entry-name">'+memberBadge(e)+'</span>':'')+'</span><span class="entry-time">'+timeStr(r.start)+'–'+timeStr(r.end)+(r.end&&dateStr(r.end)!==dateStr(r.start)?' <small>翌日</small>':'')+(!manager?'<span class="entry-sub">'+(m?hm(m.actual):'打刻中')+'</span>':'')+'</span><span class="entry-state"><span class="'+(issue?'bad':r.status==='承認済'?'ok':'pill')+'">'+esc(label)+'</span><small>'+(show?'確認してください':'詳細を見る')+(show?'':' ›')+'</small></span></summary><div class="entry-body">'+card(r,manager)+'</div></details>';
+}
+function render(){
+ if(typeof document==='undefined')return;
+ if(!commit()){el('content').innerHTML='<div class="error-box" role="alert">'+esc(storageFatal)+'<br>記録成功とは扱わず、管理者に連絡してください。</div>';return;}
+ el('back').hidden=view==='choose';el('pwa-status').hidden=view!=='choose';
+ if(view==='choose'){el('content').className='worker-layout';el('content').innerHTML='<div class="role-list"><h2>名前を選択してください</h2>'+employees.map(e=>{const active=records.find(r=>r.emp===e.id&&!r.end);return '<button class="member-'+e.color+'" onclick="setEmp(\''+e.id+'\')">'+esc(e.name)+'<span>'+(active?'勤務中':'')+'</span></button>';}).join('')+'<button class="manager-role" onclick="setView(\'manager\')">承認者</button></div>';return;}
+
+ const c=el('content'),emp=employees.find(e=>e.id===currentEmp);
+ const monthSel='<label class="month-label">締め月<input type="month" value="'+selectedMonth+'" onchange="setMonth(this.value)"></label>';
+ const [a,b]=closePeriod(selectedMonth),list=records.filter(r=>within(r,selectedMonth)),pend=list.filter(r=>r.status!=='承認済');
+ if(view==='worker'){
+ const act=activeRecord(),paused=!!act?.breaks.some(x=>!x[1]);let elapsed=act?min(demoNow)-min(act.start):0;
+ const sameDateRecord=records.find(r=>r.emp===currentEmp&&r.end&&dateStr(r.start)===dateStr(demoNow));
+ const status=act?(paused?'休憩中':'勤務中'):sameDateRecord?'退勤済み':'出勤前';
+ const mainButton=act?(paused?'<button class="hero-button" onclick="clock(\'resume\')">休憩を終える</button>':'<button class="hero-button" onclick="clock(\'out\')">退勤する</button><button class="break-button secondary" onclick="clock(\'pause\')">休憩に入る</button>'):sameDateRecord?'<div class="finished">本日の勤怠は記録済みです</div>':'<button class="hero-button" onclick="clock(\'in\')">出勤する</button>';
+ c.className='worker-layout';
+ c.innerHTML='<div class="clock-card"><div class="clock-top"><span class="name">'+esc(emp.name)+' さん</span><span class="state-chip '+(act?'on':'')+'"><i></i>'+status+'</span></div><div class="clock-date">'+shortDate(demoNow)+'</div><div class="clock-time">'+timeStr(demoNow)+'</div>'+
+ (act?'<p class="clock-hint">出勤 '+timeStr(act.start)+'</p>':sameDateRecord?'<p class="clock-hint">出勤 '+timeStr(sameDateRecord.start)+'　退勤 '+timeStr(sameDateRecord.end)+'</p>':'<p class="clock-hint">打刻すると時刻が記録されます</p>')+
+ (act&&!paused&&elapsed>=330?'<div class="warn">勤務が長くなる場合は休憩を確保してください。</div>':'')+mainButton+'</div>'+
+ '<section class="history-section"><div class="section-head"><h2>勤務履歴</h2>'+monthSel+'</div><div class="small period">'+a+' 〜 '+b+'</div>'+
+ (list.filter(r=>r.emp===currentEmp).length?list.filter(r=>r.emp===currentEmp).sort((x,y)=>y.start.localeCompare(x.start)).map(r=>compactRecord(r)).join(''):'<p class="empty">この期間の勤務記録はありません</p>')+'</section>';
+ }else if(view==='manager'){
+ c.className='wide-layout'; const needs=list.filter(r=>r.status==='承認済'&&metrics(r)?.missing&&!r.resolution),done=list.filter(r=>r.status==='承認済'&&(!metrics(r)?.missing||r.resolution));
+ c.innerHTML='<section class="panel overview"><div class="section-head"><div><h2>確認待ちの勤怠</h2><div class="small">'+a+' 〜 '+b+'</div></div>'+monthSel+'</div><div class="summary-bar"><div><span>確認待ち</span><strong>'+pend.length+'<small> 件</small></strong></div><div><span>休憩不足・未対応</span><strong class="'+(needs.length?'orange':'')+'">'+needs.length+'<small> 件</small></strong></div><div><span>承認済み</span><strong>'+list.filter(r=>r.status==='承認済').length+'<small> 件</small></strong></div></div><p class="small">通常は緑のボタン。休憩不足の場合だけオレンジの欄で2つ選択します。</p>'+
+ (pend.length?pend.sort((x,y)=>Number(!!metrics(y)?.missing)-Number(!!metrics(x)?.missing)||x.start.localeCompare(y.start)).map(r=>compactRecord(r,true)).join(''):'<div class="empty">確認待ちはありません</div>')+'</section>'+
+ (needs.length?'<section class="panel"><h2>休憩不足の対応記録</h2><p class="small">実際に行った対応を選び、「対応を保存」を押してください。未対応なら保存しなくて構いません。</p>'+needs.map(r=>compactRecord(r,true)).join('')+'</section>':'')+
+ '<section class="panel"><details class="done-list"><summary>承認済みの勤怠 <span>'+done.length+'件</span></summary>'+ (done.length?done.map(r=>compactRecord(r,true)).join(''):'<p class="empty">該当する記録はありません</p>')+'</details></section>';
+  renderTransferTrial();
+ }
+
+}
+const STORE='attendance-app-crypto-device-trial-v1';
+let storageFatal='',committed=null;
+function nowJST(){return new Date(Date.now()+9*3600000).toISOString().slice(0,16);}
+function stateText(){return JSON.stringify({schema:1,records,seq});}
+function loadState(text){const o=JSON.parse(text);if(o.schema!==1||!Array.isArray(o.records)||!Number.isSafeInteger(o.seq)||o.seq<6||o.records.some(r=>!r||!employees.some(e=>e.id===r.emp)||typeof r.id!=='string'||!/^r[0-9]+$/.test(r.id)||!Array.isArray(r.breaks)||!Array.isArray(r.history)))throw Error('保存データの形式が不正です');records=o.records;seq=o.seq;}
+function initStorage(){try{committed=localStorage.getItem(STORE);if(committed!==null)loadState(committed);else{committed=stateText();localStorage.setItem(STORE,committed);if(localStorage.getItem(STORE)!==committed)throw Error('保存確認失敗');}}catch(e){storageFatal='端末内の記録を読み込めません。';}}
+function commit(){if(storageFatal)return false;try{const next=stateText();if(localStorage.getItem(STORE)!==committed)throw Error('記録の競合');if(next!==committed){localStorage.setItem(STORE,next);if(localStorage.getItem(STORE)!==next)throw Error('保存確認失敗');committed=next;}return true;}catch(e){if(committed!==null){try{loadState(committed)}catch(_){}}storageFatal='保存に失敗しました。再起動前に管理者へ確認してください。';return false;}}
+async function offlineSetup(){const p=el('pwa-status');if(!('serviceWorker'in navigator)){p.textContent='オフライン起動未対応：HTTPSで開いてください';return;}try{await navigator.serviceWorker.register('./sw.js',{scope:'./'});await navigator.serviceWorker.ready;const update=()=>p.textContent=navigator.serviceWorker.controller?'オフライン起動準備完了':'一度開き直すとオフライン起動準備完了';navigator.serviceWorker.addEventListener('controllerchange',update);update();if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist();}catch(e){p.textContent='オフライン起動の準備に失敗しました';}}
+demoNow=nowJST();selectedMonth=fromMin(min(demoNow)+((Number(demoNow.slice(8,10))>20)?15*1440:0)).slice(0,7);
+initStorage();render();offlineSetup();
+setInterval(()=>{if(view==='worker'&&!storageFatal){demoNow=nowJST();const t=document.querySelector('.clock-time');const d=document.querySelector('.clock-date');if(t)t.textContent=timeStr(demoNow);if(d)d.textContent=shortDate(demoNow);}},1000);
+</script></body></html>
